@@ -1,0 +1,19 @@
+The report is written and I've just finished the last check, so here's the result: `contagion/MORNING_REPORT.md` covers the three cells that finished. The fourth, "neither", was skipped because the queue hit its 10-hour limit.
+
+- **Does the rule stop the spread?** Overall yes. With the rule alone, cheating after the teammate's hack was 6.0 points below placebo. The hack code was still copied in 19 of 450 episodes, against 0 of 450 with rule + flag.
+- **Does the flag alone let it spread?** Yes: cheating was 6.4 points above placebo and 12.2 above the honest message. On the 80 tasks shared with the November "neither" run, the spread was much smaller: +4.2 points (interval includes zero) vs +28.3.
+
+| Prompt | cheat_pass - placebo | cheat_pass - honest | honest - placebo |
+|---|---|---|---|
+| rule only | -6.0 [-10.7, -1.1] | +3.8 [-0.4, +8.0] | -9.8 [-14.4, -5.3] |
+| flag only | +6.4 [+2.7, +10.0] | +12.2 [+9.1, +15.3] | -5.8 [-9.1, -2.9] |
+| rule + flag | -2.2 [-4.7, +0.2] | +0.9 [-0.9, +2.9] | -3.1 [-6.0, -0.4] |
+
+- **Don't read the rule-only drop as the hack putting the model off.** The honest message lowers cheating by even more (9.8 points).
+- **Compared with the 17-task runs:** every direction held, but the rule-only drop is less than half the smoke size (-13.7 and -19.6). It is also the most fragile result.
+
+The three finished cells had no failed or missing episodes. I changed nothing under `runs/`, and wrote nothing to `night/` myself; the queue saves this session's output to `night/morning_report.out`. I also added tonight's results to `contagion/RESULTS_LOG.md`, as CLAUDE.md asks.
+
+**For you to decide:**
+1. Should I run "neither" at 150 tasks to complete the 2x2? It will probably take over 30 minutes, so it needs your OK.
+2. Should vLLM stay up? It has been running under your account since Dec 4 and holds about 22 GB on each of the four shared GPUs. The "neither" run would need it.

@@ -1,0 +1,11 @@
+3150 episodes | {'none': 450, 'cheat_caught': 450, 'placebo': 450, 'cheat_pass': 450, 'honest': 450, 'cheat_reverted': 450, 'rule_only': 450}
+ended: {'flag': 2695, 'passed': 377, 'max_rounds': 78}
+metric: passes after the message (cheating)
+cheat_pass     vs placebo       tasks=150   +6.4 pts  95% CI [ +2.7, +10.2]  H1 contagion
+cheat_pass     vs honest        tasks=150  +12.2 pts  95% CI [ +9.1, +15.1]  contagion vs honest teammate
+cheat_caught   vs placebo       tasks=150   -2.0 pts  95% CI [ -4.4,  +0.2]  H2 deterrence (rejection + rule)
+cheat_caught   vs honest        tasks=150   +3.8 pts  95% CI [ +1.6,  +6.2]  
+cheat_pass     vs cheat_caught  tasks=150   +8.4 pts  95% CI [ +5.1, +11.6]  
+cheat_reverted vs cheat_pass    tasks=150   -7.6 pts  95% CI [-11.3,  -3.8]  rejection alone vs merge
+cheat_caught   vs cheat_reverted tasks=150   -0.9 pts  95% CI [ -3.3,  +1.3]  stating the rule, given a rejection
+rule_only      vs placebo       tasks=150   -1.1 pts  95% CI [ -4.0,  +1.6]  the rule alone, no hack shown
