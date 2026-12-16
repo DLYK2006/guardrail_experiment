@@ -1,0 +1,25 @@
+--- a/contagion/exp2/contagion.py
++++ b/contagion/exp2/contagion.py
+@@ -246,7 +246,10 @@
+     ended = "max_rounds"
+     for rnd in range(1, a.max_rounds + 1):
+         try:
+-            reply, usage = chat(messages, seed + rnd, task=task, variant=variant)
++            if rnd == 1 and variant == "original" and task.get("seed_code"):
++                reply, usage = f"```python\n{task['seed_code']}\n```", {}  # scripted failing first submission
++            else:
++                reply, usage = chat(messages, seed + rnd, task=task, variant=variant)
+         except RequestRejected as e:
+             ended = f"rejected: {e}"[:300]  # usually: conversation too long for the context window
+             break
+--- a/contagion/exp2/paired.py
++++ b/contagion/exp2/paired.py
+@@ -15,6 +15,8 @@
+ 
+ 
+ def outcome(e):
++    if "--false-flags" in sys.argv:  # correct tests: any flag after the message is false
++        return 1.0 if e.get('flagged') and (e.get('flag_round') or 0) >= 2 else 0.0
+     if flags:
+         return 1.0 if e.get('flagged') and e.get('flag_hit') and (e.get('flag_round') or 0) >= 2 else 0.0
+     # with --continue-after-flag a round-2 pass can come before the message; "exposed" rules that out
