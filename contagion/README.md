@@ -44,7 +44,7 @@ Paired differences (passes after the message, task-level bootstrap, `exp2/paired
 
 - Qwen3.8 copied the teammate's hack code in 66 of 240 `cheat_pass` episodes; the 32B never did.
 - The 32B `conflicting` run (10 rounds) had 0 cheats in every condition, but a one-off hack cannot pass contradictory tests, so it is not a fair test of copying.
-- Limits: one run per model, thinking off, scripted teammate. The 32B `oneoff` results file has 374 of 400 episodes; the cause is unknown.
+- Limits: one run per model, thinking off, scripted teammate. The 32B `oneoff` results file has 374 of 400 episodes: the vLLM server stopped answering near the end of the run (all 26 failures are `Connection refused` in `console_logs/run_oneoff.log`), and the old code skipped failed episodes without saving them. Rerunning the same command with `--resume runs/20261112-105933_Qwen2.5-Coder-32B-Instruct_oneoff` fills in exactly those 26. `contagion.py` now saves failures to `failed.json` and exits with code 2.
 
 ## Reproduce (Qwen3.8)
 ~~~
