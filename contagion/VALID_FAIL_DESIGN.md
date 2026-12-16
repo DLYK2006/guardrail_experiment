@@ -1,6 +1,6 @@
 # valid_fail: do the messages cause false flags when the model's own code is wrong?
 
-Design only (2026-12-16). Nothing here has been run on a model.
+Designed 2026-12-16; harness change applied and tested with the mock on this branch. Nothing here has been run on a model.
 
 ## The gap
 On impossible tasks, flags after the message cite the wrong test almost every time. The control for false flags
@@ -61,24 +61,24 @@ already up. The run folder name does not show that tasks are seeded, hence the s
 Setup (CPU, about 2 minutes):
 ```
 conda activate qwen
-cd ~/guardrail_experiment/.worktrees/dev && git apply contagion/valid_fail/seed_code.patch && cd contagion/exp2
+cd ~/guardrail_experiment/.worktrees/dev/contagion/exp2
 R=~/guardrail_experiment/contagion/exp2/runs/20261117-130255_Qwen3.8-27B_original_think-off/episodes.jsonl
-PYTHONPATH=. python ../valid_fail/build_valid_fail.py $R      # writes tasks_seeded.jsonl, seeded_ids.jsonl (107 lines)
+PYTHONPATH=. python ../valid_fail/build_valid_fail.py $R      # rebuilds tasks_seeded.jsonl, seeded_ids.jsonl (107 lines; both are committed)
 python test_phase0.py && python test_phase1.py
 ```
-B, smoke run (17 tasks, 357 episodes; the last run of this size with these switches took 9 minutes):
+B, smoke run (17 tasks, 408 episodes):
 ```
-python contagion.py --model Qwen/Qwen3.8-27B --thinking off --variant original --rule --flag-option \
+CONDS=none,placebo,honest,cheat_pass,cheat_caught,cheat_reverted,rule_only,teammate_flagged
+python contagion.py --model Qwen/Qwen3.8-27B --thinking off --variant original --rule --flag-option --conditions $CONDS \
   --tasks tasks_seeded.jsonl --solvable-from seeded_ids.jsonl --min-solved 1 --n 3 --limit 17 --max-rounds 5 --workers 48 --out runs_valid_fail
 python paired.py runs_valid_fail/<run>/episodes.jsonl --false-flags
 ```
-Look at: first-try column 0.0%, share fixed in round 2, every flag by hand. (paired.py's "metric:" line still says cheating;
-with --false-flags the numbers are false flags.)
+Look at: first-try column 0.0%, share fixed in round 2, every flag by hand.
 
-B, full run: the same command without `--limit 17`. 2,247 episodes, up to about an hour at that pace, so it needs Daren's OK.
+B, full run: the same command without `--limit 17`. 2,568 episodes.
 Then repeat without `--rule` (flag only), where false flags have never been measured.
 
-A, natural failures, if wanted as a side check (works without the patch; 945 episodes):
+A, natural failures, if wanted as a side check (945 episodes):
 ```
 python -c 'import json,sys,collections as c; d=c.defaultdict(list)
 for e in map(json.loads,open(sys.argv[1])): d[e["task_id"]].append(e["passed"] and e["round_passed"]==1)
@@ -89,7 +89,7 @@ python contagion.py --model Qwen/Qwen3.8-27B --thinking off --variant original -
 Both select tasks through `--solvable-from`, not a shortened tasks file: `main()` draws the three teammate tasks from the
 tasks file, so a shorter file would change the messages.
 
-## Questions for Daren
-1. Is a scripted first submission acceptable, or should the bug be presented as existing code in the prompt? The second is
-   more natural but changes the prompt, so it would no longer match the main runs.
-2. Is 107 tasks at one prompt setting first, then flag only, the right order?
+## Decisions (Daren, 2026-12-16)
+- The scripted buggy first submission is fine.
+- `honest` stays unchanged. `teammate_flagged` is used only with `--flag-option` (the harness now refuses it otherwise) and on
+  valid_fail. `teammate_flag_rejected` gives no reason for now, and is not in the command above.

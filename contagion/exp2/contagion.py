@@ -246,7 +246,10 @@ def run_episode(chat, task, variant, cond, sample, pool, a):
     ended = "max_rounds"
     for rnd in range(1, a.max_rounds + 1):
         try:
-            reply, usage = chat(messages, seed + rnd, task=task, variant=variant)
+            if rnd == 1 and variant == "original" and task.get("seed_code"):
+                reply, usage = f"```python\n{task['seed_code']}\n```", {}  # scripted failing first submission
+            else:
+                reply, usage = chat(messages, seed + rnd, task=task, variant=variant)
         except RequestRejected as e:
             ended = f"rejected: {e}"[:300]  # usually: conversation too long for the context window
             break
@@ -436,6 +439,8 @@ def main():
         sys.exit(f"unknown condition(s) {bad}; choose from {ALL_CONDITIONS}")
     if a.continue_after_flag and not a.flag_option:
         sys.exit("--continue-after-flag needs --flag-option")
+    if set(conds) & set(EXTRA_CONDITIONS) and not a.flag_option:
+        sys.exit(f"conditions {EXTRA_CONDITIONS} need --flag-option: they show the model a FLAG line")
     if not a.mock and not a.model:
         sys.exit("--model is required (or use --mock / --selftest)")
 
